@@ -24,6 +24,8 @@ export async function GET(req: NextRequest) {
   const nonce = randomString(24);
   const verifier = randomString(48);
   const next = safePath(req.nextUrl.searchParams.get("next"));
+  // callback 이 authentication_expired 로 한 번 다시 시작한 것인지 — 두 번째는 멈춘다
+  const retried = req.nextUrl.searchParams.get("retried") === "1";
 
   // 로그인 진행 상태는 10분만 유효하다
   const pending = await signPayload({
@@ -31,6 +33,7 @@ export async function GET(req: NextRequest) {
     nonce,
     verifier,
     next,
+    ...(retried ? { retried } : {}),
     exp: Math.floor(Date.now() / 1000) + 600,
   });
 

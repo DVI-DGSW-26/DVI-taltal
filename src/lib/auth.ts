@@ -8,10 +8,15 @@
  *
  * AUTH_SECRET 은 필수다. 예전의 코드 내 기본값(fallback)은 비밀키가
  * 없는 채로 조용히 뜨는 구멍이라 제거했다.
+ *
+ * 세션은 짧게(SESSION_MINUTES) 끝나고, 끝나면 refresh token 으로 Keycloak 에
+ * 갱신해서 연장한다(lib/keycloak.ts). 쿠키 수명만 늘리지 않는 이유는 퇴사
+ * 처리나 권한 변경이 갱신 때 바로 반영되게 하려는 것이다. 통합 로그인(SSO)이
+ * 살아 있는 동안은 갱신이 이어져 로그인이 유지된다.
  */
 
 export const AUTH_COOKIE = "taltal_session";
-export const SESSION_HOURS = 12;
+export const SESSION_MINUTES = 10;
 
 export interface Session {
   sub: string;

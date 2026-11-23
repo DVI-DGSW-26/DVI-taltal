@@ -7,11 +7,10 @@
  * 허브의 "전체 로그아웃"을 쓴다.
  */
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import { AUTH_COOKIE } from "@/lib/auth";
+import { clearSessionCookies } from "@/lib/keycloak";
 
 export async function POST() {
-  const jar = await cookies();
-  jar.delete(AUTH_COOKIE);
-  return NextResponse.json({ ok: true });
+  const res = NextResponse.json({ ok: true });
+  clearSessionCookies(res);
+  return res;
 }

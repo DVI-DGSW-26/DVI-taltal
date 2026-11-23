@@ -1,3 +1,4 @@
+import { goLogin, renewSession } from "@/lib/renew";
 import type { Category, CrawlStatus, Program, ProgramPage, ProgramQuery, Source } from "@/lib/types";
 
 const CLIENT_BASE = (process.env.NEXT_PUBLIC_API_BASE ?? "/api").replace(/\/+$/, "");
@@ -34,7 +35,12 @@ export function errorMessage(err: unknown): string {
   return "알 수 없는 오류가 발생했습니다.";
 }
 
-export async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
+/**
+ * 화면(브라우저)에서 401 을 받으면 세션을 한 번 갱신하고 같은 요청을 다시 보낸다.
+ * 갱신이 안 되면 통합 로그인으로 보낸다 (lib/renew.ts). 서버 렌더링에서는 백엔드를
+ * 바로 부르므로 이 처리가 없다.
+ */
+export async function fetchJson<T>(url: string, init?: RequestInit, retried = false): Promise<T> {
   const res = await fetch(url, {
     ...init,
     headers: {
@@ -43,6 +49,12 @@ export async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> 
       ...init?.headers,
     },
   });
+
+  if (res.status === 401 && typeof window !== "undefined" && !retried) {
+    const renewed = await renewSession();
+    if (renewed === "ok") return fetchJson<T>(url, init, true);
+    if (renewed === "relogin") goLogin();
+  }
 
   if (!res.ok) {
     let detail: unknown = null;
