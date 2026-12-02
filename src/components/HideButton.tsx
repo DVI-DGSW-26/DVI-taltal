@@ -33,7 +33,7 @@ export function HideButton({ programId, onHidden }: { programId: number; onHidde
         onClick={() => setConfirming(true)}
         className="border-line-strong bg-surface text-fg-muted hover:bg-surface-2 hover:text-fg inline-flex h-10 items-center gap-1.5 rounded-md border px-4 text-sm font-semibold"
       >
-        <EyeOff size={18} aria-hidden />이 공고 숨기기
+        <EyeOff size={18} aria-hidden />내 화면에서 숨기기
       </button>
     );
   }
@@ -41,7 +41,7 @@ export function HideButton({ programId, onHidden }: { programId: number; onHidde
   return (
     <div className="border-warn-line bg-warn-soft space-y-3 rounded-xl border p-4">
       <p className="text-warn-fg text-sm">
-        숨기면 목록에서 삭제되고 일정 기간 재수집되지 않습니다. 진행할까요?
+        1년간 내 화면에서만 숨깁니다. 다른 사람에게는 그대로 보입니다. 진행할까요?
       </p>
       <input
         type="text"

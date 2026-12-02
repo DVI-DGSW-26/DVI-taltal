@@ -85,7 +85,7 @@ export function buildProgramParams(query: Partial<ProgramQuery>): URLSearchParam
   return params;
 }
 
-function programsPath(query: Partial<ProgramQuery>): string {
+export function programsPath(query: Partial<ProgramQuery>): string {
   const base = query.similar ? "/programs/similar-search" : "/programs";
   return `${base}?${buildProgramParams(query)}`;
 }
@@ -108,17 +108,4 @@ export const clientApi = {
   crawlStatus: (): Promise<CrawlStatus> => fetchJson<CrawlStatus>(apiUrl("/crawl/status")),
 
   sources: (): Promise<Source[]> => fetchJson<Source[]>(apiUrl("/sources")),
-};
-
-export const serverApi = {
-  programs: (query: Partial<ProgramQuery>): Promise<ProgramPage> =>
-    fetchJson<ProgramPage>(serverUrl(programsPath(query)), { cache: "no-store" }),
-
-  program: (id: number): Promise<Program> =>
-    fetchJson<Program>(serverUrl(`/programs/${id}`), { cache: "no-store" }),
-
-  categories: (includeInactive = false): Promise<Category[]> =>
-    fetchJson<Category[]>(serverUrl(`/categories?include_inactive=${includeInactive}`), {
-      next: { revalidate: 600, tags: ["categories"] },
-    }),
 };

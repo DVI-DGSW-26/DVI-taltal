@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
-import { ApiError, serverApi } from "@/lib/api";
+import { ApiError } from "@/lib/api";
+import { serverApi } from "@/lib/serverApi";
 import { categoryLabelMap } from "@/lib/labels";
 import type { Program } from "@/lib/types";
 

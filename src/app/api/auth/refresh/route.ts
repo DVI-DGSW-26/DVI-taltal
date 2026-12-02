@@ -13,6 +13,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { AUTH_COOKIE, verifyPayload, type Session } from "@/lib/auth";
 import {
+  ACCESS_COOKIE,
   REFRESH_COOKIE,
   clearSessionCookies,
   refreshSession,
@@ -24,6 +25,8 @@ import { safePath } from "@/lib/oidc";
 const FRESH_SECONDS = 30;
 
 async function isFresh(req: NextRequest): Promise<boolean> {
+  // access token 쿠키가 없으면(배포 전에 만든 세션 등) 갱신해서 받아야 한다
+  if (!req.cookies.get(ACCESS_COOKIE)?.value) return false;
   const session = await verifyPayload<Session>(req.cookies.get(AUTH_COOKIE)?.value);
   return Boolean(session && session.exp - Date.now() / 1000 > FRESH_SECONDS);
 }

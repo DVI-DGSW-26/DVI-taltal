@@ -27,7 +27,7 @@ export function BlacklistManager() {
     <section className="border-edge bg-surface space-y-4 rounded-xl border p-5">
       <h2 className="text-fg flex items-center gap-2 text-base font-semibold">
         <EyeOff size={20} aria-hidden className="text-fg-subtle" />
-        숨긴 공고
+        내가 숨긴 공고
       </h2>
 
       {isError && <p className="text-danger-fg text-sm">{errorMessage(error)}</p>}
@@ -43,7 +43,7 @@ export function BlacklistManager() {
               <p className="text-fg-subtle mt-0.5 text-xs">
                 {entry.organization ? `${entry.organization} · ` : ""}
                 {entry.reason ? `${entry.reason} · ` : ""}
-                {formatDateTime(entry.expires_at)}까지 차단
+                {formatDateTime(entry.expires_at)}까지 숨김
               </p>
             </div>
             <button
@@ -65,7 +65,7 @@ export function BlacklistManager() {
           <li className="text-fg-subtle px-4 py-10 text-center text-sm">숨긴 공고가 없습니다.</li>
         )}
       </ul>
-      <p className="text-fg-subtle text-xs">숨김을 해제하면 다음 수집 때 다시 목록에 포함됩니다.</p>
+      <p className="text-fg-subtle text-xs">내 화면에서만 숨긴 목록입니다. 숨김을 해제하면 바로 다시 보입니다.</p>
     </section>
   );
 }

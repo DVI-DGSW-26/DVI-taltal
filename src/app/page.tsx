@@ -4,7 +4,7 @@ import { SearchBar } from "@/components/SearchBar";
 import { Filters } from "@/components/Filters";
 import { ProgramResults } from "@/components/ProgramResults";
 import { ProgramListSkeleton } from "@/components/Skeletons";
-import { serverApi } from "@/lib/api";
+import { serverApi } from "@/lib/serverApi";
 import { parseProgramQuery, programQueryKey } from "@/lib/url";
 import type { ProgramPage } from "@/lib/types";
 
