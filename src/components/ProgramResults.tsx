@@ -8,6 +8,7 @@ import { ProgramCard } from "@/components/ProgramCard";
 import { ProgramDetailBody } from "@/components/ProgramDetailBody";
 import { Pagination } from "@/components/Pagination";
 import { ProgramCardSkeleton } from "@/components/Skeletons";
+import { SortToggle } from "@/components/SortToggle";
 import { clientApi, errorMessage } from "@/lib/api";
 import { useCategories, useProgramQueryState } from "@/lib/hooks";
 import { categoryLabelMap } from "@/lib/labels";
@@ -62,9 +63,12 @@ export function ProgramResults({
     const page = data as ProgramPage;
     content = (
       <div className="space-y-4">
-        <p className="text-fg-muted text-sm">
-          총 <b className="text-fg tabular-nums">{page.total.toLocaleString()}</b>건
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-fg-muted text-sm">
+            총 <b className="text-fg tabular-nums">{page.total.toLocaleString()}</b>건
+          </p>
+          <SortToggle />
+        </div>
         <ul
           className={`grid grid-cols-1 gap-4 transition-opacity @[440px]:grid-cols-2 @[640px]:grid-cols-3 ${
             isPlaceholderData ? "opacity-60" : "opacity-100"

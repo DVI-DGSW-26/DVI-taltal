@@ -46,6 +46,9 @@ export interface CrawlStatus {
   database_count: number;
 }
 
+/** 검색 순서: latest=최근 등록순(기본), deadline=마감 임박순 */
+export type SortOrder = "latest" | "deadline";
+
 export interface ProgramQuery {
   q: string;
   categories: string[];
@@ -55,6 +58,7 @@ export interface ProgramQuery {
   period_types: PeriodType[];
   favorite?: boolean;
   similar: boolean;
+  sort: SortOrder;
   page: number;
   size: number;
 }

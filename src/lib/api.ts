@@ -90,6 +90,7 @@ export function buildProgramParams(query: Partial<ProgramQuery>): URLSearchParam
   if (query.period_end) params.set("period_end", query.period_end);
   for (const pt of query.period_types ?? []) params.append("period_types", pt);
   if (typeof query.favorite === "boolean") params.set("favorite", String(query.favorite));
+  if (query.sort === "deadline") params.set("sort", "deadline");
   params.set("page", String(query.page ?? 1));
   params.set("size", String(query.size ?? 21));
   return params;
