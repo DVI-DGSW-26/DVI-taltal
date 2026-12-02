@@ -217,6 +217,7 @@ export function Filters() {
                 period_types: [],
                 favorite: undefined,
                 similar: false,
+                sort: query.sort, // 정렬은 필터가 아니라 초기화하지 않는다
                 page: 1,
                 size: query.size,
               });

@@ -31,6 +31,7 @@ export function parseProgramQuery(sp: RawSearchParams): ProgramQuery {
     ),
     favorite: favRaw === "true" ? true : favRaw === "false" ? false : undefined,
     similar: first(sp.similar) === "true",
+    sort: first(sp.sort) === "deadline" ? "deadline" : "latest",
     page: Number.isFinite(pageNum) && pageNum >= 1 ? Math.floor(pageNum) : 1,
     size:
       Number.isFinite(sizeNum) && sizeNum >= 1 && sizeNum <= 100
@@ -49,6 +50,7 @@ export function programQueryToParams(q: ProgramQuery): URLSearchParams {
   for (const pt of q.period_types) p.append("period_types", pt);
   if (typeof q.favorite === "boolean") p.set("favorite", String(q.favorite));
   if (q.similar) p.set("similar", "true");
+  if (q.sort === "deadline") p.set("sort", "deadline");
   if (q.page > 1) p.set("page", String(q.page));
   if (q.size !== DEFAULT_SIZE) p.set("size", String(q.size));
   return p;
