@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { SlidersHorizontal, Sparkles } from "lucide-react";
 import { DetailModal } from "@/components/DetailModal";
+import { DigestToggle } from "@/components/DigestToggle";
 import { ProgramCard } from "@/components/ProgramCard";
 import { ProgramDetailBody } from "@/components/ProgramDetailBody";
 import { ProgramListSkeleton } from "@/components/Skeletons";
@@ -61,7 +62,7 @@ export function RecommendedList() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-fg-muted text-sm">
-          관심 표시한 공고와 관심 설정을 바탕으로, 마감 전 공고를 추천합니다.
+          하트·열어 본 공고와 관심 설정을 바탕으로, 마감 전 공고를 추천합니다.
         </p>
         <Link
           href="/preferences"
@@ -71,6 +72,7 @@ export function RecommendedList() {
           관심 설정
         </Link>
       </div>
+      <DigestToggle />
       {content}
       {selected && (
         <DetailModal onClose={() => setSelected(null)}>
