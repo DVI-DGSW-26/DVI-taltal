@@ -20,6 +20,7 @@ export function BlacklistManager() {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["blacklist"] });
       void qc.invalidateQueries({ queryKey: ["programs"] });
+      void qc.invalidateQueries({ queryKey: ["recommended"] });
     },
   });
 

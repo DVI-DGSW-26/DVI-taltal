@@ -47,6 +47,7 @@ export function FavoriteButton({
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: ["program", programId] });
       void qc.invalidateQueries({ queryKey: ["programs"] });
+      void qc.invalidateQueries({ queryKey: ["recommended"] });
     },
   });
 

@@ -8,7 +8,7 @@ import type { PeriodType } from "@/lib/types";
 
 const NO_DEADLINE_PERIOD_TYPES: PeriodType[] = ["ROLLING", "UNTIL_BUDGET", "UNKNOWN"];
 
-function toggle(list: string[], value: string): string[] {
+export function toggle(list: string[], value: string): string[] {
   return list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
 }
 
@@ -28,7 +28,7 @@ function isoToDate(iso: string | undefined): string {
   return iso.slice(0, 10);
 }
 
-function Chip({
+export function Chip({
   active,
   onClick,
   children,

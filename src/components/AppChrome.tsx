@@ -9,6 +9,8 @@ import { Sidebar, menuLabel, useActiveMenu } from "@/components/Sidebar";
 function baseTitle(pathname: string): string {
   if (pathname.startsWith("/admin")) return "관리";
   if (pathname.startsWith("/programs/")) return "공고 상세";
+  if (pathname.startsWith("/recommended")) return "추천";
+  if (pathname.startsWith("/preferences")) return "관심 설정";
   return "지원사업 검색";
 }
 

@@ -20,4 +20,7 @@ export const queryKeys = {
   crawlStatus: () => ["crawl-status"] as const,
   blacklist: (includeExpired: boolean) => ["blacklist", includeExpired] as const,
   sources: () => ["sources"] as const,
+  // ["programs"] 아래에 두지 않는다 — 관심 버튼이 그 아래 캐시를 ProgramPage 로 고쳐 쓴다
+  recommended: () => ["recommended"] as const,
+  me: () => ["me"] as const,
 };

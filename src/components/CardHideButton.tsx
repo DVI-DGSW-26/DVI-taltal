@@ -13,6 +13,7 @@ export function CardHideButton({ programId, size = 20 }: { programId: number; si
     mutationFn: () => adminApi.hideProgram(programId),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["programs"] });
+      void qc.invalidateQueries({ queryKey: ["recommended"] });
       void qc.invalidateQueries({ queryKey: ["blacklist"] });
     },
   });

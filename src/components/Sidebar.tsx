@@ -3,24 +3,41 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Heart, Search, Settings, type LucideIcon } from "lucide-react";
+import {
+  Heart,
+  Search,
+  Settings,
+  SlidersHorizontal,
+  Sparkles,
+  type LucideIcon,
+} from "lucide-react";
 import { Logo } from "@/components/Logo";
 
-type MenuKey = "search" | "bookmark" | "admin";
+type MenuKey = "search" | "bookmark" | "recommended" | "preferences" | "admin";
 
 const MENU: { key: MenuKey; label: string; href: string; icon: LucideIcon }[] = [
   { key: "search", label: "지원사업 검색", href: "/", icon: Search },
   { key: "bookmark", label: "북마크", href: "/?favorite=true", icon: Heart },
+  { key: "recommended", label: "추천", href: "/recommended", icon: Sparkles },
+  { key: "preferences", label: "관심 설정", href: "/preferences", icon: SlidersHorizontal },
   { key: "admin", label: "관리", href: "/admin", icon: Settings },
 ];
+
+/** 경로만으로 정해지는 메뉴 */
+function pathMenu(pathname: string): MenuKey | null {
+  if (pathname.startsWith("/admin")) return "admin";
+  if (pathname.startsWith("/recommended")) return "recommended";
+  if (pathname.startsWith("/preferences")) return "preferences";
+  if (pathname === "/") return "search";
+  return null;
+}
 
 /** 현재 화면에 해당하는 메뉴. 북마크는 목록 화면의 관심 필터(favorite=true)다. */
 export function useActiveMenu(): MenuKey | null {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  if (pathname.startsWith("/admin")) return "admin";
-  if (pathname === "/") return searchParams.get("favorite") === "true" ? "bookmark" : "search";
-  return null;
+  if (pathname === "/" && searchParams.get("favorite") === "true") return "bookmark";
+  return pathMenu(pathname);
 }
 
 export function menuLabel(key: MenuKey | null): string | null {
@@ -33,13 +50,7 @@ function ActiveSidebarNav() {
 
 /** 검색 파라미터를 읽기 전(첫 렌더)에는 경로만으로 활성 메뉴를 정한다 */
 function FallbackSidebarNav() {
-  const pathname = usePathname();
-  const active: MenuKey | null = pathname.startsWith("/admin")
-    ? "admin"
-    : pathname === "/"
-      ? "search"
-      : null;
-  return <SidebarNav active={active} />;
+  return <SidebarNav active={pathMenu(usePathname())} />;
 }
 
 function SidebarNav({ active }: { active: MenuKey | null }) {

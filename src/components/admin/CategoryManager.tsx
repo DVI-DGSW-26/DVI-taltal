@@ -331,6 +331,7 @@ export function CategoryManager() {
     mutationFn: () => adminApi.reclassify(),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["programs"] });
+      void qc.invalidateQueries({ queryKey: ["recommended"] });
     },
   });
 
