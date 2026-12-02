@@ -2,6 +2,7 @@ import { Building2, Coins, ExternalLink, FileText, Paperclip } from "lucide-reac
 import { Badge } from "@/components/ui/Badge";
 import { DetailFavorite } from "@/components/DetailFavorite";
 import { HideButton } from "@/components/HideButton";
+import { OriginLink } from "@/components/OriginLink";
 import { recoverFilename } from "@/lib/encoding";
 import { attachmentStatusLabel, periodLabel, regionLabel } from "@/lib/labels";
 import { deadlineTone, formatAmount, formatBytes, formatPeriod } from "@/lib/format";
@@ -72,15 +73,11 @@ export function ProgramDetailBody({
         </p>
 
         {program.origin_url ? (
-          <a
+          <OriginLink
+            programId={program.id}
             href={program.origin_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="bg-brand hover:bg-brand-hover text-on-brand inline-flex h-10 items-center gap-1.5 rounded-md px-4 text-sm font-semibold"
-          >
-            <ExternalLink size={18} aria-hidden />
-            {program.origin_is_direct ? "원문 공고 보기" : "원문 목록에서 찾기"}
-          </a>
+            direct={program.origin_is_direct}
+          />
         ) : (
           <p className="text-fg-subtle text-sm">원문 링크가 제공되지 않는 공고입니다.</p>
         )}
