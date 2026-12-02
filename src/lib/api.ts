@@ -1,5 +1,15 @@
 import { goLogin, renewSession } from "@/lib/renew";
-import type { Category, CrawlStatus, Program, ProgramPage, ProgramQuery, Source } from "@/lib/types";
+import type {
+  Category,
+  CrawlStatus,
+  Me,
+  PreferencesUpdate,
+  Program,
+  ProgramPage,
+  ProgramQuery,
+  RecommendedProgram,
+  Source,
+} from "@/lib/types";
 
 const CLIENT_BASE = (process.env.NEXT_PUBLIC_API_BASE ?? "/api").replace(/\/+$/, "");
 
@@ -108,4 +118,12 @@ export const clientApi = {
   crawlStatus: (): Promise<CrawlStatus> => fetchJson<CrawlStatus>(apiUrl("/crawl/status")),
 
   sources: (): Promise<Source[]> => fetchJson<Source[]>(apiUrl("/sources")),
+
+  me: (): Promise<Me> => fetchJson<Me>(apiUrl("/me")),
+
+  updatePreferences: (body: PreferencesUpdate): Promise<Me> =>
+    fetchJson<Me>(apiUrl("/me/preferences"), { method: "PUT", body: JSON.stringify(body) }),
+
+  recommended: (limit = 20): Promise<RecommendedProgram[]> =>
+    fetchJson<RecommendedProgram[]>(apiUrl(`/programs/recommended?limit=${limit}`)),
 };

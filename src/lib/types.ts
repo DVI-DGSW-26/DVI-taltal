@@ -15,6 +15,21 @@ export type CategoryUpdate = Schemas["CategoryUpdate"];
 export type BlacklistEntry = Schemas["BlacklistEntryResponse"];
 export type Source = Schemas["SourceResponse"];
 
+/** 백엔드 /me 응답. 백엔드 배포 후 gen:api 로 생성 타입으로 바꾼다 */
+export interface Me {
+  email: string | null;
+  name: string | null;
+  digest_enabled: boolean;
+  categories: string[];
+  regions: Region[];
+  keywords: string[];
+}
+
+export type PreferencesUpdate = Omit<Me, "email" | "name">;
+
+/** 추천 공고: 공고 필드 + 점수·추천 이유 */
+export type RecommendedProgram = Program & { score: number; reasons: string[] };
+
 export interface CrawlStatus {
   running: boolean;
   started_at: string | null;

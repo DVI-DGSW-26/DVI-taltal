@@ -17,6 +17,7 @@ export function HideButton({ programId, onHidden }: { programId: number; onHidde
     mutationFn: () => adminApi.hideProgram(programId, reason.trim() || undefined),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["programs"] });
+      void qc.invalidateQueries({ queryKey: ["recommended"] });
       void qc.invalidateQueries({ queryKey: ["blacklist"] });
       if (onHidden) {
         onHidden();

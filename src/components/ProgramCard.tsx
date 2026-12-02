@@ -19,10 +19,13 @@ export function ProgramCard({
   program,
   categoryLabels,
   onOpen,
+  reasons,
 }: {
   program: Program;
   categoryLabels: Record<string, string>;
   onOpen: (program: Program) => void;
+  /** 추천 화면에서 보여 주는 추천 이유 */
+  reasons?: string[];
 }) {
   const { tone, label } = deadlineTone(program.application_end_at);
   const amount = formatAmount(program.support_amount_max) ?? program.support_amount_text;
@@ -85,6 +88,16 @@ export function ProgramCard({
           </div>
         )}
       </dl>
+
+      {reasons && reasons.length > 0 && (
+        <ul aria-label="추천 이유" className="mt-3 flex flex-wrap gap-1.5">
+          {reasons.map((r) => (
+            <li key={r} className="bg-brand-soft text-brand-fg rounded-full px-2 py-0.5 text-xs">
+              {r}
+            </li>
+          ))}
+        </ul>
+      )}
 
       {label && (
         <div className="mt-3">

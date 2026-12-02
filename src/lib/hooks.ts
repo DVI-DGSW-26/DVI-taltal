@@ -56,6 +56,17 @@ export function useCrawlStatus() {
   });
 }
 
+export function useMe() {
+  return useQuery({ queryKey: queryKeys.me(), queryFn: () => clientApi.me() });
+}
+
+export function useRecommended() {
+  return useQuery({
+    queryKey: queryKeys.recommended(),
+    queryFn: () => clientApi.recommended(),
+  });
+}
+
 export function useSources() {
   return useQuery({
     queryKey: queryKeys.sources(),
