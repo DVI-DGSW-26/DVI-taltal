@@ -63,8 +63,8 @@ export function CardHideButton({ programId, size = 20 }: { programId: number; si
   return (
     <button
       type="button"
-      aria-label="이 공고 숨기기"
-      title="이 공고 숨기기"
+      aria-label="내 화면에서 이 공고 숨기기"
+      title="내 화면에서 이 공고 숨기기"
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();

@@ -56,8 +56,8 @@ export function FavoriteButton({
     <button
       type="button"
       aria-pressed={optimistic}
-      aria-label={optimistic ? "관심 해제" : "관심 등록"}
-      title={optimistic ? "관심 해제" : "관심 등록"}
+      aria-label={optimistic ? "관심 해제 (나만 적용)" : "관심 등록 (나만 적용)"}
+      title={optimistic ? "관심 해제 (나만 적용)" : "관심 등록 (나만 적용)"}
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();

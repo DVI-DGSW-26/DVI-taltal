@@ -5,6 +5,12 @@
  *
  *   taltal_session  서명한 세션        SESSION_MINUTES
  *   taltal_rt       refresh token      Keycloak 이 준 refresh_expires_in
+ *   taltal_at       access token       세션과 같이 끝난다
+ *
+ * access token 은 proxy 와 서버 렌더링이 스크래핑 백엔드에 Authorization: Bearer 로
+ * 붙인다 — 백엔드가 사람마다 숨김·관심을 따로 저장한다. 세션 만료를 access token
+ * 만료보다 조금 앞에 두어서, 토큰이 끝나기 전에 세션이 먼저 끝나고 기존 갱신 경로가
+ * 토큰까지 새로 받게 한다.
  *
  * refresh token 은 HttpOnly 쿠키에만 두고 경로를 /api/auth/refresh 로 좁힌다.
  * 화면 스크립트가 읽지 못하고, /api 프록시를 거쳐 백엔드로 따라가지도 않는다.
@@ -21,6 +27,10 @@ import { decodeJwt, discover, type TokenClaims } from "@/lib/oidc";
 
 export const REFRESH_COOKIE = "taltal_rt";
 export const REFRESH_PATH = "/api/auth/refresh";
+export const ACCESS_COOKIE = "taltal_at";
+
+/** access token 이 끝나기 이만큼 전에 세션을 끝낸다 — 시계 차이로 백엔드가 먼저 401 을 주지 않게 */
+const ACCESS_SKEW_SECONDS = 30;
 
 /** refresh_expires_in 이 없을 때 쓰는 값 (Keycloak 기본 SSO 세션 길이) */
 const DEFAULT_REFRESH_SECONDS = 12 * 3600;
@@ -28,8 +38,15 @@ const DEFAULT_REFRESH_SECONDS = 12 * 3600;
 export interface TokenResponse {
   id_token?: string;
   access_token?: string;
+  expires_in?: number;
   refresh_token?: string;
   refresh_expires_in?: number;
+}
+
+/** 서명한 세션 값과 만료 시각(초) */
+export interface SessionCookie {
+  value: string;
+  exp: number;
 }
 
 const secure = process.env.NODE_ENV === "production";
@@ -41,8 +58,10 @@ const secure = process.env.NODE_ENV === "production";
 export async function sessionFromClaims(
   claims: TokenClaims,
   access: TokenClaims | null,
-): Promise<{ value: string } | { error: string }> {
+): Promise<SessionCookie | { error: string }> {
   if (!claims.sub) return { error: "계정 식별자가 없습니다." };
+  // 백엔드에 사용자를 알리는 토큰이다. 없으면 세션을 만들지 않는다
+  if (!access?.exp) return { error: "통합 로그인에서 접근 토큰을 받지 못했습니다." };
 
   /* 재직자 확인 — realm 역할은 보통 access token 에 실린다. 둘 다 본다 */
   const realmRoles = [
@@ -54,24 +73,38 @@ export async function sessionFromClaims(
   }
 
   /* 사용자 식별은 sub — 예전처럼 전 직원이 같은 쿠키 값을 갖지 않는다 */
+  const exp = Math.min(
+    access.exp - ACCESS_SKEW_SECONDS,
+    Math.floor(Date.now() / 1000) + SESSION_MINUTES * 60,
+  );
   const value = await signPayload({
     sub: claims.sub,
     name: claims.name || claims.preferred_username || "사내 계정",
     email: String(claims.email || "").toLowerCase(),
-    exp: Math.floor(Date.now() / 1000) + SESSION_MINUTES * 60,
+    exp,
   });
-  return { value };
+  return { value, exp };
 }
 
-/** 세션과 refresh token 을 쿠키에 심는다 */
-export function setSessionCookies(res: NextResponse, session: string, token: TokenResponse) {
-  res.cookies.set(AUTH_COOKIE, session, {
+/** 세션·access token·refresh token 을 쿠키에 심는다 */
+export function setSessionCookies(res: NextResponse, session: SessionCookie, token: TokenResponse) {
+  const maxAge = Math.max(1, session.exp - Math.floor(Date.now() / 1000));
+  res.cookies.set(AUTH_COOKIE, session.value, {
     httpOnly: true,
     sameSite: "lax",
     secure,
     path: "/",
-    maxAge: SESSION_MINUTES * 60,
+    maxAge,
   });
+  if (token.access_token) {
+    res.cookies.set(ACCESS_COOKIE, token.access_token, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure,
+      path: "/",
+      maxAge,
+    });
+  }
   if (token.refresh_token) {
     res.cookies.set(REFRESH_COOKIE, token.refresh_token, {
       httpOnly: true,
@@ -83,14 +116,15 @@ export function setSessionCookies(res: NextResponse, session: string, token: Tok
   }
 }
 
-/** 세션과 refresh token 을 지운다 — 갱신 실패·로그아웃 */
+/** 세션·access token·refresh token 을 지운다 — 갱신 실패·로그아웃 */
 export function clearSessionCookies(res: NextResponse) {
   res.cookies.set(AUTH_COOKIE, "", { path: "/", maxAge: 0 });
+  res.cookies.set(ACCESS_COOKIE, "", { path: "/", maxAge: 0 });
   res.cookies.set(REFRESH_COOKIE, "", { path: REFRESH_PATH, maxAge: 0 });
 }
 
 export type RefreshResult =
-  | { ok: true; session: string; token: TokenResponse }
+  | { ok: true; session: SessionCookie; token: TokenResponse }
   /** 다시 로그인해야 한다 (퇴사·SSO 만료·재사용 탐지·권한 없음). 쿠키를 지운다 */
   | { ok: false; relogin: true }
   /** 통합 로그인 서버에 닿지 못했다. 쿠키는 그대로 둔다 */
@@ -140,5 +174,5 @@ export async function refreshSession(refreshToken: string | undefined): Promise<
 
   const made = await sessionFromClaims(claims, access);
   if ("error" in made) return { ok: false, relogin: true };
-  return { ok: true, session: made.value, token };
+  return { ok: true, session: made, token };
 }

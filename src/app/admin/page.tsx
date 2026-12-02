@@ -22,7 +22,7 @@ export default function AdminPage() {
           <ArrowLeft size={16} aria-hidden />
           목록으로
         </Link>
-        <p className="text-fg-muted text-sm">수집 실행, 카테고리 분류, 숨긴 공고를 관리합니다.</p>
+        <p className="text-fg-muted text-sm">수집 실행, 카테고리 분류, 내가 숨긴 공고를 관리합니다.</p>
       </div>
 
       <CrawlPanel />

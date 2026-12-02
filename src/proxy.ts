@@ -1,11 +1,20 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { AUTH_COOKIE, verifyPayload, type Session } from "@/lib/auth";
-import { REFRESH_PATH } from "@/lib/keycloak";
+import { ACCESS_COOKIE, REFRESH_PATH } from "@/lib/keycloak";
 
 export async function proxy(req: NextRequest) {
   // 사용자별 서명 세션. 예전의 "전 직원 공통 고정값" 방식을 대체했다.
   const session = await verifyPayload<Session>(req.cookies.get(AUTH_COOKIE)?.value);
-  if (session) return NextResponse.next();
+  const accessToken = req.cookies.get(ACCESS_COOKIE)?.value;
+  // access token 이 없는 세션(배포 전에 만든 것)은 끝난 세션처럼 갱신으로 보낸다
+  if (session && accessToken) {
+    if (!req.nextUrl.pathname.startsWith("/api/")) return NextResponse.next();
+    // 스크래핑 백엔드로 넘어가는 요청(next.config.mjs rewrite)에 사용자를 알린다.
+    // 브라우저가 보낸 Authorization 은 덮어쓴다.
+    const headers = new Headers(req.headers);
+    headers.set("authorization", `Bearer ${accessToken}`);
+    return NextResponse.next({ request: { headers } });
+  }
 
   // 세션은 짧게 끝나고 /api/auth/refresh 에서만 연장한다(lib/keycloak.ts).
   // API 요청과 화면 조각(RSC·미리 불러오기)은 401 만 준다 — 여기서 갱신하러

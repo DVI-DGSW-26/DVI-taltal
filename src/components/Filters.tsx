@@ -196,7 +196,7 @@ export function Filters() {
               aria-hidden
               className={activeFavorite === true ? "fill-danger text-danger" : ""}
             />
-            관심만 보기
+            내 관심만 보기
           </span>
         </label>
 

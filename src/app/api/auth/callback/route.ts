@@ -5,7 +5,7 @@
  * 2. code + code_verifier 를 토큰 엔드포인트에 보내 토큰을 받는다
  * 3. iss · aud · nonce · exp 를 확인한다
  * 4. realm 역할 employee 를 확인한다 — 부서가 배정된 재직자만 쓴다
- * 5. 사용자별 서명 세션 쿠키와 refresh token 쿠키를 심고 원래 보려던 주소로 돌려보낸다
+ * 5. 사용자별 서명 세션 쿠키와 access token·refresh token 쿠키를 심고 원래 보려던 주소로 돌려보낸다
  *    — 세션은 짧고, 끝나면 /api/auth/refresh 가 refresh token 으로 연장한다
  */
 import { NextResponse, type NextRequest } from "next/server";
@@ -109,7 +109,7 @@ export async function GET(req: NextRequest) {
   if ("error" in session) return fail(req, session.error);
 
   const res = NextResponse.redirect(new URL(safePath(pending.next), req.nextUrl.origin), 302);
-  setSessionCookies(res, session.value, token);
+  setSessionCookies(res, session, token);
   res.cookies.set(PENDING_COOKIE, "", { path: "/", maxAge: 0 });
   return res;
 }
