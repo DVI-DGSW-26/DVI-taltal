@@ -28,10 +28,14 @@ export function LogoutButton() {
 
   const logout = async () => {
     setLoading(true);
-    try {
-      await fetch("/api/auth/logout", { method: "POST" });
-    } catch {}
-    router.replace("/login");
+    const result = await fetch("/api/auth/refresh", { method: "DELETE" })
+      .then((res) => res.json())
+      .catch(() => null);
+    router.replace(
+      result?.ssoEnded
+        ? "/login"
+        : `/login?error=${encodeURIComponent("이 서비스에서만 로그아웃했습니다. 다른 사내 서비스는 로그인되어 있을 수 있으니 서비스 허브에서 로그아웃해 주세요.")}`,
+    );
     router.refresh();
   };
 
@@ -63,10 +67,10 @@ export function LogoutButton() {
               className="border-edge bg-surface w-full max-w-[400px] rounded-2xl border p-6 shadow-xl"
             >
               <h2 id="logout-confirm-title" className="text-fg text-xl font-semibold">
-                로그아웃 하시겠습니까?
+                로그아웃하시겠습니까?
               </h2>
               <p className="text-fg-muted mt-2 text-sm">
-                다시 로그인해야 서비스를 이용할 수 있습니다.
+                회사 계정을 쓰는 다른 사내 서비스에서도 로그아웃됩니다.
               </p>
               <div className="mt-6 flex justify-end gap-2">
                 <button
