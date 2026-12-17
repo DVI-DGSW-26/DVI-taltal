@@ -65,5 +65,11 @@ export function decodeJwt(token: string): TokenClaims {
 
 /** 같은 사이트 안의 경로만 허용한다 (열린 리다이렉트 방지) */
 export function safePath(p: string | null): string {
-  return typeof p === "string" && p.startsWith("/") && !p.startsWith("//") ? p : "/";
+  // URL 파서는 `\` 를 `/` 로 읽고 탭 · 줄바꿈을 지워서 "/\evil.com" 도 //evil.com 이 된다
+  return typeof p === "string" &&
+    p.startsWith("/") &&
+    !p.startsWith("//") &&
+    !/[\\\x00-\x1f\x7f]/.test(p)
+    ? p
+    : "/";
 }
