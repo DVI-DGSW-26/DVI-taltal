@@ -123,6 +123,28 @@ export function clearSessionCookies(res: NextResponse) {
   res.cookies.set(REFRESH_COOKIE, "", { path: REFRESH_PATH, maxAge: 0 });
 }
 
+/** 통합 로그인 세션을 끝낸다. 다른 사내 서비스에서도 로그아웃된다. 끝내지 못했으면 false */
+export async function endSsoSession(refreshToken: string | undefined): Promise<boolean> {
+  if (!refreshToken) return false;
+  try {
+    const meta = await discover(process.env.OIDC_ISSUER ?? "");
+    if (!meta.end_session_endpoint) return false;
+    const form = new URLSearchParams({
+      refresh_token: refreshToken,
+      client_id: process.env.OIDC_CLIENT_ID ?? "taltal",
+    });
+    if (process.env.OIDC_CLIENT_SECRET) form.set("client_secret", process.env.OIDC_CLIENT_SECRET);
+    const res = await fetch(meta.end_session_endpoint, {
+      method: "POST",
+      body: form,
+      signal: AbortSignal.timeout(5000),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 export type RefreshResult =
   | { ok: true; session: SessionCookie; token: TokenResponse }
   /** 다시 로그인해야 한다 (퇴사·SSO 만료·재사용 탐지·권한 없음). 쿠키를 지운다 */

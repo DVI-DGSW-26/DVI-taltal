@@ -6,6 +6,8 @@
  *              로그인으로 보낸다. SSO 가 살아 있으면 화면 없이 돌아온다.
  * POST         화면의 API 요청이 401 을 받았을 때 한 번 부른다 (lib/renew.ts).
  *              200 이면 같은 요청을 다시 보내고, 401 이면 화면이 통합 로그인으로 간다.
+ * DELETE       로그아웃. 통합 로그인까지 끝낸다 — refresh token 쿠키가 이 경로에만 실려 온다.
+ *              ssoEnded 가 false 면 통합 로그인은 남아 있다.
  *
  * 다른 탭이 방금 갱신해 세션이 아직 살아 있으면 갱신하지 않는다 — refresh token 은
  * 한 번만 쓸 수 있어서, 같은 토큰으로 또 갱신하면 실패한다.
@@ -16,6 +18,7 @@ import {
   ACCESS_COOKIE,
   REFRESH_COOKIE,
   clearSessionCookies,
+  endSsoSession,
   refreshSession,
   setSessionCookies,
 } from "@/lib/keycloak";
@@ -78,6 +81,13 @@ export async function POST(req: NextRequest) {
     );
   }
   const res = NextResponse.json({ detail: "로그인이 필요합니다." }, { status: 401 });
+  clearSessionCookies(res);
+  return res;
+}
+
+export async function DELETE(req: NextRequest) {
+  const ssoEnded = await endSsoSession(req.cookies.get(REFRESH_COOKIE)?.value);
+  const res = NextResponse.json({ ssoEnded });
   clearSessionCookies(res);
   return res;
 }
